@@ -1,0 +1,9 @@
+dependencies:
+  espressif/esp-dl:
+    version: "^3.1.0"
+  espressif/pedestrian_detect:
+    version: "*"
+  espressif/human_face_detect:
+    version: "*"
+  espressif/esp_h264:
+    version: "*"
