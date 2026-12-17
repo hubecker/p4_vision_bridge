@@ -1,0 +1,88 @@
+esphome:
+  name: p4-nano-vision-bridge
+  platformio_options:
+    board_build.flash_mode: dio
+
+esp32:
+  board: esp32-p4-evboard
+  flash_size: 16MB
+  cpu_frequency: 400MHz
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP_H264_DUAL_TASK: "y"
+      CONFIG_SPIRAM_SPEED_200M: "y"
+      CONFIG_SPIRAM_RODATA: "y"
+
+psram:
+  mode: hex
+  speed: 200MHz
+
+esp_ldo:
+  - channel: 3
+    voltage: 2.5V
+
+ethernet:
+  type: IP101
+  mdc_pin: GPIO31
+  mdio_pin: GPIO52
+  power_pin: GPIO51
+  clk:
+    mode: CLK_EXT_IN
+    pin: GPIO50
+  phy_addr: 1
+
+time:
+  - platform: sntp
+    id: sntp_time
+
+external_components:
+  - source: github://n-IA-hane/esphome-video-renderer@main
+    components: [video_renderer, p4_video_renderer]
+  - source: github://hubecker/p4_vision_bridge@main
+    components: [p4_vision_bridge]
+
+display:
+  - platform: mipi_dsi
+    id: dsi_display
+    model: WAVESHARE-P4-NANO-10.1
+
+lvgl:
+  on_boot:
+    - lambda: |-
+        id(p4_renderer).attach_video_container(id(video_surface));
+  pages:
+    - id: main_page
+      widgets:
+        - obj:
+            id: video_surface
+            width: 800
+            height: 480
+            align: center
+            pad_all: 0
+            border_width: 0
+
+p4_video_renderer:
+  id: p4_renderer
+  display_id: dsi_display
+  width: 640
+  height: 360
+  framerate: 20
+
+p4_vision_bridge:
+  id: vision_bridge
+  onvif_host: "192.168.1.50"
+  onvif_port: 80
+  onvif_user: "admin"
+  onvif_password: "password"
+  onvif_profile_index: 1
+  renderer_id: p4_renderer
+  enable_restream: true
+  restream_port: 8554
+  restream_path: "/live"
+  detection_interval_ms: 500
+  score_threshold: 0.55
+  person_detected:
+    name: "P4 Person Detected"
+  face_detected:
+    name: "P4 Face Detected"
