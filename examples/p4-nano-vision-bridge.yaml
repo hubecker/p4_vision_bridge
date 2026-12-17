@@ -18,10 +18,12 @@ psram:
   mode: hex
   speed: 200MHz
 
+# Stromversorgung fuer MIPI-DSI PHY auf dem Waveshare ESP32-P4-Nano
 esp_ldo:
   - channel: 3
     voltage: 2.5V
 
+# Onboard 100M Ethernet (IP101)
 ethernet:
   type: IP101
   mdc_pin: GPIO31
@@ -32,9 +34,20 @@ ethernet:
     pin: GPIO50
   phy_addr: 1
 
+# Wichtig fuer ONVIF WS-Security UTC-Zeitstempel
 time:
   - platform: sntp
     id: sntp_time
+
+logger:
+
+api:
+  encryption:
+    key: "DEIN_API_ENCRYPTION_KEY_HIER"
+
+ota:
+  - platform: esphome
+    password: "DEIN_OTA_PASSWORT_HIER"
 
 external_components:
   - source: github://n-IA-hane/esphome-video-renderer@main
@@ -45,7 +58,7 @@ external_components:
 display:
   - platform: mipi_dsi
     id: dsi_display
-    model: WAVESHARE-P4-NANO-10.1
+    model: WAVESHARE-P4-NANO-10.1 # Bei 5", 7" oder 8" Panel entsprechend anpassen
 
 lvgl:
   on_boot:
@@ -71,11 +84,16 @@ p4_video_renderer:
 
 p4_vision_bridge:
   id: vision_bridge
+  # 1. ONVIF-Modus (ermittelt die RTSP-URL automatisch ueber Profile 1 = Sub-Stream):
   onvif_host: "192.168.1.50"
   onvif_port: 80
   onvif_user: "admin"
   onvif_password: "password"
   onvif_profile_index: 1
+
+  # 2. Alternativ direkte RTSP-URL (falls genutzt, onvif_host oben weglassen/leeren):
+  # url: "rtsp://admin:password@192.168.1.50:554/h264Preview_01_sub"
+
   renderer_id: p4_renderer
   enable_restream: true
   restream_port: 8554
@@ -86,3 +104,30 @@ p4_vision_bridge:
     name: "P4 Person Detected"
   face_detected:
     name: "P4 Face Detected"
+
+# Optionale PTZ-Steuerung via ONVIF in Home Assistant
+button:
+  - platform: template
+    name: "PTZ Links"
+    on_press:
+      - lambda: 'id(vision_bridge).ptz_move(-0.5, 0.0, 0.0);'
+      - delay: 400ms
+      - lambda: 'id(vision_bridge).ptz_stop();'
+  - platform: template
+    name: "PTZ Rechts"
+    on_press:
+      - lambda: 'id(vision_bridge).ptz_move(0.5, 0.0, 0.0);'
+      - delay: 400ms
+      - lambda: 'id(vision_bridge).ptz_stop();'
+  - platform: template
+    name: "PTZ Hoch"
+    on_press:
+      - lambda: 'id(vision_bridge).ptz_move(0.0, 0.5, 0.0);'
+      - delay: 400ms
+      - lambda: 'id(vision_bridge).ptz_stop();'
+  - platform: template
+    name: "PTZ Runter"
+    on_press:
+      - lambda: 'id(vision_bridge).ptz_move(0.0, -0.5, 0.0);'
+      - delay: 400ms
+      - lambda: 'id(vision_bridge).ptz_stop();'
