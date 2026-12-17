@@ -264,6 +264,7 @@ Da der integrierte RTSP-Server RTP-over-TCP (Interleaved) verwendet, beim Abruf 
 
 ## Fehlerbehebung
 
-• ONVIF schlägt fehl: Prüfe, ob time: - platform: sntp aktiv ist (WS-Security benötigt die aktuelle UTC-Uhrzeit) und ob deine Kamera ONVIF unter Port 80 oder z. B. 8000 (Hikvision) bzw. 8080 bereitstellt.
-• Grünes Bild oder keine Anzeige: Stelle sicher, dass der gewählte Kamera-Stream auf H.264 Baseline (nicht H.265) und maximal 800x480 eingestellt ist.
-• Compiler-Hinweis zu p4_video_renderer: Falls eine neuere Version von esphome-video-renderer einen abweichenden Methodennamen für die H.264-Übergabe verwendet, passe den Aufruf renderer_->submit_h264(...) in flush_access_unit() in p4_vision_bridge.cpp entsprechend an.
+* **ONVIF schlägt fehl:** Prüfe, ob `time: - platform: sntp` aktiv ist (WS-Security benötigt die aktuelle UTC-Uhrzeit) und ob deine Kamera ONVIF unter Port `80` oder z. B. `8000` (Hikvision) bzw. `8080` bereitstellt.
+* **Grünes Bild oder keine Anzeige:** Stelle sicher, dass der gewählte Kamera-Stream auf **H.264 Baseline** (nicht H.265) und maximal `800x480` eingestellt ist.
+* **Compiler-Hinweis zu `p4_video_renderer`:** Falls eine neuere Version von `esphome-video-renderer` einen abweichenden Methodennamen für die H.264-Übergabe verwendet, passe den Aufruf `renderer_->submit_h264(...)` in `flush_access_unit()` in `p4_vision_bridge.cpp` entsprechend an.
+
